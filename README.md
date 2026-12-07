@@ -1,3 +1,5 @@
+> Real robot with the MicroStrain CV7 and the contact InEKF (lab PC + Jetson): see [docs/SETUP.md](docs/SETUP.md) and [docs/CHANGES.md](docs/CHANGES.md).
+
 # Wymagania
 docker, docker compose
 
