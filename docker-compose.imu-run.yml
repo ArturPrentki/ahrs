@@ -1,0 +1,35 @@
+# Jetson WITHOUT internet: runs a prebuilt image that was copied here (docker load), nothing is built.
+# Folder on the Jetson (~/imu):  this file, microstrain.yml, the image archive, .env
+#   cd ~/imu
+#   docker load < state-estimator-imu_arm64.tar.gz
+#   echo "ROS_DOMAIN_ID=37" > .env                 # the same number as on the lab PC
+#   docker compose -f docker-compose.imu-run.yml up -d
+#   docker logs -f state-estimator-imu
+# Changing driver settings: edit ~/imu/microstrain.yml, then:  docker restart state-estimator-imu
+services:
+  imu:
+    image: state-estimator-imu:latest
+    pull_policy: never                 # never try to download anything
+    container_name: state-estimator-imu
+    restart: unless-stopped
+
+    network_mode: host
+    privileged: true
+
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-1}
+
+    volumes:
+      - /dev:/dev
+      - ./microstrain.yml:/config/microstrain.yml:ro
+
+    command:
+      - /bin/bash
+      - -c
+      - |
+        source /opt/ros/jazzy/setup.bash
+        source /ws/install/setup.bash
+        until compgen -G '/dev/ttyACM*' >/dev/null || [ -e /dev/microstrain ]; do
+          echo "waiting for the IMU port..."; sleep 1
+        done
+        exec ros2 launch microstrain_inertial_driver microstrain_launch.py params_file:=/config/microstrain.yml

@@ -16,6 +16,7 @@ find_package(hardware_interface REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(realtime_tools REQUIRED)
 find_package(nav_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(pinocchio REQUIRED)
 find_package(wbc_control_msgs REQUIRED)
@@ -51,6 +52,7 @@ ament_target_dependencies(
   rclcpp
   rclcpp_lifecycle
   nav_msgs
+  sensor_msgs
   controller_interface
   hardware_interface
   pluginlib

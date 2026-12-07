@@ -5,8 +5,8 @@
 
 		<hardware>
 			<plugin>hardware_unitree_sdk2/HardwareUnitree</plugin>
-			<param name="domain">1</param>
-			<param name="network_interface">lo</param>
+			<param name="domain">$(optenv UNITREE_DOMAIN 1)</param>
+			<param name="network_interface">$(optenv UNITREE_NETWORK_INTERFACE lo)</param>
 <!--			<param name="show_foot_force">true</param>-->
 		</hardware>
 

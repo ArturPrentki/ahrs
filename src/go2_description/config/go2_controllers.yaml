@@ -18,6 +18,25 @@ controller_manager:
     stand_up:
       type: stand_up_pkg/DownThenStand
 
+state_estimator:
+  ros__parameters:
+    imu_source: "topic"  # "topic" = sensor_msgs/Imu (CV7); "interface" = imu_sensor interfaces (simulation)
+    imu_topic: "/imu/data_raw"  # scaled gyro + accel, orientation not used
+    imu_timeout: 0.2  # [s] hold the estimate if the IMU is silent
+    imu_max_dt: 0.05  # [s] larger IMU stamp gaps use the loop period
+    imu_calibrate_on_start: true  # robot must stand still at activation (real IMU: true, simulation: false)
+    imu_calibration_samples: 2000  # 4 s at 500 Hz
+    auto_initial_pose: true  # base starts at x = y = 0 with the feet in contact at z = 0
+    initial_height: 0.095  # only used when auto_initial_pose is false
+    base_frame: "base"
+    imu_frame: "imu_link"  # the CV7 (pose in the URDF)
+    noise_gyro: 0.01  # InEKF noise: starting values, tune
+    noise_accel: 0.1
+    noise_gyro_bias: 0.00001
+    noise_accel_bias: 0.0001
+    noise_contact: 0.01
+    noise_kinematics: 0.02  # commanded contacts: trust the legs a bit less than 0.01
+
 imu_sensor_broadcaster:
   ros__parameters:
     sensor_name: "imu_sensor"

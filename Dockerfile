@@ -35,14 +35,17 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --fix-missing \
     && rm -rf /var/lib/apt/lists/*
 
 ENV RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+
+# dependencies of the vendored microstrain_inertial driver
+# (libgeographiclib-dev is required by its CMakeLists: FindGeographicLib + static lib)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-jazzy-nmea-msgs \
     ros-jazzy-rtcm-msgs \
+    ros-jazzy-diagnostic-updater \
+    ros-jazzy-diagnostic-aggregator \
+    libgeographiclib-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN rosdep update --rosdistro jazzy || true
-
-# source the workspace automatically once it has been built
-RUN echo '[ -f /gardo_ws/install/setup.bash ] && source /gardo_ws/install/setup.bash' >> ~/.bashrc
 
 RUN pip install --break-system-packages onnxruntime mujoco
 
@@ -86,5 +89,7 @@ RUN ln -s /opt/ros/jazzy/include/mujoco/* /root/unitree_mujoco/simulate/include/
 
 WORKDIR /gardo_ws
 RUN echo "source /opt/ros/jazzy/setup.bash" >> ~/.bashrc
+# the workspace overlay must be sourced AFTER the ROS underlay
+RUN echo '[ -f /gardo_ws/install/setup.bash ] && source /gardo_ws/install/setup.bash' >> ~/.bashrc
 
 CMD ["/bin/bash"]
