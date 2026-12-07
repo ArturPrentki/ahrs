@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.10)
+project(release_sport)
+set(CMAKE_CXX_STANDARD 17)
+list(APPEND CMAKE_PREFIX_PATH /opt/unitree_robotics)
+find_package(unitree_sdk2 REQUIRED)
+add_executable(release_sport release_sport.cpp)
+target_link_libraries(release_sport unitree_sdk2)

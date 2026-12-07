@@ -1,0 +1,38 @@
+# Light variant for the robot's Jetson: ONLY the MicroStrain driver.
+#   echo "ROS_DOMAIN_ID=37" > .env          # the same number as on the lab PC
+#   docker compose -f docker-compose.jetson.imu.yml up -d --build
+#   docker logs -f state-estimator-imu
+# Test on an x86 PC first (CV7 plugged into the PC):  TARGET_PLATFORM=linux/amd64 docker compose -f docker-compose.jetson.imu.yml up -d --build
+# It restarts by itself after a reboot or a crash, and waits for the IMU if it is not plugged in yet.
+# The driver settings are read from src/go2_description/config/microstrain.yml (mounted, no rebuild needed).
+services:
+  imu:
+    build:
+      context: ./src/microstrain_inertial
+      dockerfile: ../../Dockerfile.jetson.imu
+      args:
+        TARGET_PLATFORM: ${TARGET_PLATFORM:-linux/arm64}   # on an x86 PC: linux/amd64 (put it in .env)
+    image: state-estimator-imu:latest
+    container_name: state-estimator-imu
+    restart: unless-stopped
+
+    network_mode: host
+    privileged: true
+
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-1}
+
+    volumes:
+      - /dev:/dev
+      - ./src/go2_description/config/microstrain.yml:/config/microstrain.yml:ro
+
+    command:
+      - /bin/bash
+      - -c
+      - |
+        source /opt/ros/jazzy/setup.bash
+        source /ws/install/setup.bash
+        until compgen -G '/dev/ttyACM*' >/dev/null || [ -e /dev/microstrain ]; do
+          echo "waiting for the IMU port..."; sleep 1
+        done
+        exec ros2 launch microstrain_inertial_driver microstrain_launch.py params_file:=/config/microstrain.yml

@@ -1,0 +1,27 @@
+# MicroStrain 3DM-CV7-AHRS driver config (microstrain_inertial ros2-4.10.0)
+# Runs on the robot's Jetson (container state-estimator-imu); the PC only subscribes.
+#   ros2 launch microstrain_inertial_driver microstrain_launch.py params_file:=/config/microstrain.yml
+microstrain_inertial_driver:
+  ros__parameters:
+    port: "/dev/ttyACM0"
+    baudrate: 115200
+
+    frame_id: "imu_link"
+    # The data must come out as x forward, y left, z up (gravity +z) in the robot frame.
+    # The CV7 is mounted UPSIDE DOWN on the robot, which already is the 180 degree rotation about x
+    # that use_enu_frame would apply, so it must stay false. Mounted the right way up: true.
+    use_enu_frame: false
+    # imu_link -> trunk tf comes from robot_state_publisher (URDF), not from the driver
+    publish_mount_to_frame_id_transform: false
+
+    # CV7-AHRS has no GNSS; the driver defaults are rejected by the device
+    filter_pps_source: 4
+    filter_declination_source: 1
+
+    # onboard filter (only needed for the orientation in /imu/data)
+    filter_heading_source: 1
+    filter_enable_magnetometer_aiding: true
+
+    # data rates in Hz
+    imu_data_raw_rate: 500   # /imu/data_raw: scaled gyro + accel (feeds the InEKF)
+    imu_data_rate: 100       # /imu/data: delta-theta/velocity + filter quaternion

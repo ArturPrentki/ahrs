@@ -1,0 +1,37 @@
+# Light Jetson image: ONLY the MicroStrain IMU driver (aarch64).
+# The controllers and the estimator run on the lab PC; this container just publishes /imu/data_raw over ROS 2.
+# Build context: src/microstrain_inertial (see docker-compose.jetson.imu.yml). Build it ON the Jetson.
+# Jetson: linux/arm64 (default). To test the same image on an x86 PC: --build-arg TARGET_PLATFORM=linux/amd64
+ARG TARGET_PLATFORM=linux/arm64
+FROM --platform=${TARGET_PLATFORM} ros:jazzy-ros-base
+
+SHELL [ "/bin/bash", "-c" ]
+ENV DEBIAN_FRONTEND=noninteractive
+
+# git is needed by the driver's CMake (version string), the rest to build it
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
+    git \
+    python3-colcon-common-extensions \
+    python3-rosdep \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY . /ws/src/microstrain_inertial
+WORKDIR /ws
+
+# runtime and build dependencies, resolved from the driver's package.xml
+RUN (rosdep init || true) && rosdep update --rosdistro jazzy && \
+    apt-get update && \
+    rosdep install --from-paths \
+        src/microstrain_inertial/microstrain_inertial_driver \
+        src/microstrain_inertial/microstrain_inertial_msgs \
+        --ignore-src -r -y && \
+    rm -rf /var/lib/apt/lists/*
+
+# build only the driver (no rqt, no examples) and drop the sources and build files afterwards
+RUN source /opt/ros/jazzy/setup.bash && \
+    colcon build --packages-up-to microstrain_inertial_driver --cmake-args -DCMAKE_BUILD_TYPE=Release && \
+    rm -rf /ws/build /ws/log /ws/src
+
+CMD ["/bin/bash"]
